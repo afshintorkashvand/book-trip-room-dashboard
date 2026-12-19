@@ -1,13 +1,47 @@
-import type { Book, ItemsResponse } from "../types/types.js";
+import type { Book, ItemsResponse, NewBook } from "../types/types.js";
 
 const BASE_URL = "https://books-api.y55.ir";
 const url = new URL("/api/books", BASE_URL);
 
+const modal = document.getElementById("divModal");
+const form = document.querySelector<HTMLFormElement>("#form");
+const cancelBtn = document.getElementById("cancelBtn");
+const openModalBtn = document.getElementById("openModal");
+const title = document.getElementById("title")
+const category = document.getElementById("category")
+
+let editingId: string | null = null;
+openModalBtn?.addEventListener("click", function(){
+    openModal()
+})
+cancelBtn?.addEventListener("click", function(){
+    closeModal()
+})
+
+function openModal() {
+  if (!modal) return;
+  modal.hidden = false
+  if (!form) return;
+  form.reset()
+}
+
+function closeModal() {
+  if (!modal) return;
+  modal.hidden = true;
+}
+
+
+form?.addEventListener("submit",function(event){
+    event.preventDefault()
+    if(editingId === null){}
+})
+
+
 let books: Book[] = [];
-async function getBooks(): Promise<ItemsResponse<Book>> {
+export async function getBooks(): Promise<ItemsResponse<Book>> {
   const response = await fetch(url);
   if (!response.ok) throw new Error("Bad Request");
-  const result = (await response.json()) as ItemsResponse<Book>;
+  const result: ItemsResponse<Book> = (await response.json());
   books = result.items;
   return result;
 }
@@ -26,7 +60,7 @@ export async function renderBooks(): Promise<void> {
       bookList.append(empty);
       return;
     }
-    
+
     result.items.forEach((book) => {
       const card = document.createElement("div");
 
@@ -56,4 +90,37 @@ export async function renderBooks(): Promise<void> {
       bookList.textContent = "Error loading books";
     }
   }
+}
+
+export async function addBook(data: NewBook): Promise<ItemsResponse<Book>> {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  });
+  if (!response.ok) {
+    throw new Error("Failed to add book");
+  }
+  const result: ItemsResponse<Book> = await response.json();
+  return result;
+}
+
+export async function updateBook(
+  id: string,
+  data: NewBook,
+): Promise<ItemsResponse<Book>> {
+  const response = await fetch(`${url}/${id}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  });
+  if (!response.ok) {
+    throw new Error("Failed to update book");
+  }
+  const result: ItemsResponse<Book> = await response.json();
+  return result;
 }

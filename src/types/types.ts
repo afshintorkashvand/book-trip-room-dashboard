@@ -19,3 +19,8 @@ export interface Room {
 export interface ItemsResponse<T> {
   items: T[];
 }
+
+export type NewBook ={
+  title: string;
+  category: string;
+}

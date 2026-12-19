@@ -1,15 +1,55 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>book-trip-room-dashboard</title>
 </head>
-<body>
 
-    <div id="book-list"></div>
-    
+<body>
+    <button id="openMenu">Open Menu</button>
+     <button id="cancelNavbar" hidden>Cancel</button>
+
+    <div id="navbar" hidden>
+        <button id="navBooks">Books</button>
+        <button id="navTrips">Trips</button>
+        <button id="navRooms">Rooms</button>
+    </div>
+
+    <div id="books-section" hidden>
+        <form id="bookForm">
+            <input type="text" name="title" placeholder="Book Name">
+            <input type="text" name="category" placeholder="Category">
+            <button type="submit" id="bookSubmitBtn">Add</button>
+        </form>
+        <div id="book-list"></div>
+    </div>
+
+
+
+    <div id="trips-section" hidden>
+        <form id="tripForm">
+            <input type="text" name="title" placeholder="city Name">
+            <input type="text" name="price" placeholder="price">
+            <button type="submit" id="tripSubmitBtn">Add</button>
+        </form>
+        <div id="trip-list"></div>
+    </div>
+
+
+
+    <div id="rooms-section" hidden>
+        <form id="roomForm">
+            <input type="text" name="title" placeholder="room Name">
+            <input type="text" name="capacity" placeholder="capacity">
+            <button type="submit" id="roomSubmitBtn">Add</button>
+        </form>
+        <div id="room-list"></div>
+    </div>
+
 
     <script type="module" src="dist/app.js"></script>
 </body>
+
 </html>
