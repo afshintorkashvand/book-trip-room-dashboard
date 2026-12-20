@@ -8,6 +8,7 @@ const bookTitleForm = document.querySelector<HTMLInputElement>("#titleBook")
 const bookCategoryForm = document.querySelector<HTMLInputElement>("#categoryBook")
 const bookAddBtn = document.getElementById("bookSubmitBtn")
 
+
 let editingId: string | null = null;
 
 let books: Book[] = [];
@@ -46,15 +47,21 @@ export async function renderBooks(): Promise<void> {
 
       const editBtn = document.createElement("button");
       editBtn.textContent = "Edit";
-      //   editBtn.addEventListener("click", () => {
-      //   editBook(book.id);
-      // });
+        editBtn.addEventListener("click", () => {
+        editBook(book.id);
+      });
 
       const deleteBtn = document.createElement("button");
       deleteBtn.textContent = "Delete";
-      //   deleteBtn.addEventListener("click", () => {
-      //   deleteBook(book.id);
-      // });
+      deleteBtn.addEventListener("click", async function () {
+        if (!confirm("Are you sure?")) return;
+        try {
+          await deleteBook(book.id);
+          await renderBooks()
+        } catch (e) {
+          alert("Failed to delete book")
+        }
+      });
 
       card.append(bookName, bookCategory, editBtn, deleteBtn);
       bookList.append(card);
@@ -100,20 +107,77 @@ export async function updateBook(
 }
 
 bookForm?.addEventListener("submit", async function (event) {
-  event.preventDefault()
-  if (!bookTitleForm || !bookCategoryForm) return
+  event.preventDefault();
+
+  if (!bookTitleForm || !bookCategoryForm || !bookAddBtn) return;
+
   if (bookTitleForm.value === "" || bookCategoryForm.value === "") {
-    alert("pls enter name or category")
-    return
+    alert("pls enter name or category");
+    return;
   }
-  const title = bookTitleForm.value
-  const category = bookCategoryForm.value
+
+  const title = bookTitleForm.value;
+  const category = bookCategoryForm.value;
 
   try {
-    await addBook({ title, category });
+    if (editingId === null) {
+      await addBook({ title, category });
+    } else {
+      await updateBook(editingId, { title, category });
+      editingId = null;
+      bookAddBtn.textContent = "Add";
+      cancelEditBtn?.remove();
+      cancelEditBtn = null;
+    }
+
     renderBooks();
     bookForm.reset();
   } catch (error) {
-    alert("Failed to add book");
+    alert("Failed to save book");
   }
-})
+});
+
+
+
+export async function deleteBook(id: string): Promise<ItemsResponse<Book>> {
+  const response = await fetch(`${url}/${id}`, {
+    method: "DELETE"
+  })
+  if (!response.ok) {
+    throw new Error("Failed to delete book");
+  }
+  const result: ItemsResponse<Book> = await response.json();
+  return result;
+}
+
+
+
+let cancelEditBtn: HTMLButtonElement | null = null;
+function cancelEdit(){
+  
+  bookForm?.reset()
+  if(!bookAddBtn || !cancelEditBtn)return
+  bookAddBtn.textContent = "Add"
+  editingId = null;
+  cancelEditBtn.remove()
+  cancelEditBtn = null
+}
+
+
+export async function editBook(id:string){
+  editingId = id;
+   const book = books.find(book => book.id === id)
+    if(!book)return
+    if(!bookTitleForm || !bookCategoryForm || !bookAddBtn)return
+    bookTitleForm.value = book.title
+    bookCategoryForm.value = book.category
+    bookAddBtn.textContent = "Edit"
+    cancelEditBtn = document.createElement("button")
+    cancelEditBtn.textContent = "cancel edit"
+    cancelEditBtn.type = "button";
+    bookForm?.append(cancelEditBtn)
+    cancelEditBtn.addEventListener("click", function(){
+      cancelEdit()
+    })
+
+}
