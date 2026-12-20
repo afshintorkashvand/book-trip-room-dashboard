@@ -3,45 +3,19 @@ import type { Book, ItemsResponse, NewBook } from "../types/types.js";
 const BASE_URL = "https://books-api.y55.ir";
 const url = new URL("/api/books", BASE_URL);
 
-const modal = document.getElementById("divModal");
-const form = document.querySelector<HTMLFormElement>("#form");
-const cancelBtn = document.getElementById("cancelBtn");
-const openModalBtn = document.getElementById("openModal");
-const title = document.getElementById("title")
-const category = document.getElementById("category")
+const bookForm = document.querySelector<HTMLFormElement>("#bookForm")
+const bookTitleForm = document.querySelector<HTMLInputElement>("#titleBook")
+const bookCategoryForm = document.querySelector<HTMLInputElement>("#categoryBook")
+const bookAddBtn = document.getElementById("bookSubmitBtn")
 
 let editingId: string | null = null;
-openModalBtn?.addEventListener("click", function(){
-    openModal()
-})
-cancelBtn?.addEventListener("click", function(){
-    closeModal()
-})
-
-function openModal() {
-  if (!modal) return;
-  modal.hidden = false
-  if (!form) return;
-  form.reset()
-}
-
-function closeModal() {
-  if (!modal) return;
-  modal.hidden = true;
-}
-
-
-form?.addEventListener("submit",function(event){
-    event.preventDefault()
-    if(editingId === null){}
-})
-
 
 let books: Book[] = [];
+
 export async function getBooks(): Promise<ItemsResponse<Book>> {
   const response = await fetch(url);
   if (!response.ok) throw new Error("Bad Request");
-  const result: ItemsResponse<Book> = (await response.json());
+  const result: ItemsResponse<Book> = await response.json();
   books = result.items;
   return result;
 }
@@ -124,3 +98,22 @@ export async function updateBook(
   const result: ItemsResponse<Book> = await response.json();
   return result;
 }
+
+bookForm?.addEventListener("submit", async function (event) {
+  event.preventDefault()
+  if (!bookTitleForm || !bookCategoryForm) return
+  if (bookTitleForm.value === "" || bookCategoryForm.value === "") {
+    alert("pls enter name or category")
+    return
+  }
+  const title = bookTitleForm.value
+  const category = bookCategoryForm.value
+
+  try {
+    await addBook({ title, category });
+    renderBooks();
+    bookForm.reset();
+  } catch (error) {
+    alert("Failed to add book");
+  }
+})

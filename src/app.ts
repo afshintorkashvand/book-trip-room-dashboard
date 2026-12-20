@@ -42,7 +42,9 @@ openMenuBtn?.addEventListener("click", openMenu);
 closeMenuBtn?.addEventListener("click", closeMenu);
 
 booksMenuBtn?.addEventListener("click",function(){
-    if(!sectionBook)return
+    if(!sectionBook || !sectionTrip || !sectionRoom)return
+    sectionTrip.hidden = true
+    sectionRoom.hidden = true
     sectionBook.hidden = false
     renderBooks()
 })
