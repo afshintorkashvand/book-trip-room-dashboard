@@ -24,3 +24,8 @@ export type NewBook ={
   title: string;
   category: string;
 }
+
+export type NewTrip = {
+  title: string;
+  price: number;
+};
