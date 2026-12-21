@@ -1,5 +1,6 @@
 
 import { renderBooks } from "./pages/book.js";
+import { renderTrips } from "./pages/trip.js";
 
 const openMenuBtn = document.getElementById("openMenu");
 const closeMenuBtn = document.getElementById("cancelNavbar");
@@ -47,4 +48,12 @@ booksMenuBtn?.addEventListener("click",function(){
     sectionRoom.hidden = true
     sectionBook.hidden = false
     renderBooks()
+})
+
+tripsMenuBtn?.addEventListener("click", function(){
+  if(!sectionBook || !sectionTrip || !sectionRoom)return
+    sectionTrip.hidden = false
+    sectionRoom.hidden = true
+    sectionBook.hidden = true
+    renderTrips()
 })
