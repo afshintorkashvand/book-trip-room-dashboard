@@ -6,13 +6,13 @@ const url = new URL("/api/trips", BASE_URL);
 const tripForm = document.querySelector<HTMLFormElement>("#tripForm");
 const tripTitleForm = document.querySelector<HTMLInputElement>("#titleTrip");
 const tripPriceForm = document.querySelector<HTMLInputElement>("#priceTrip");
-const tripAddBtn = document.getElementById("tripSubmitBtn");
+const tripAddBtn = document.querySelector<HTMLInputElement>("#tripSubmitBtn");
 const tripList = document.querySelector("#trip-list");
 
 let editingId: string | null = null;
 let trips: Trip[] = [];
 
-export async function getTrips(): Promise<ItemsResponse<Trip>> {
+async function getTrips(): Promise<ItemsResponse<Trip>> {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
@@ -69,7 +69,7 @@ export async function renderTrips(): Promise<void> {
   }
 }
 
-export async function addTrip(data: NewTrip): Promise<ItemsResponse<Trip>> {
+async function addTrip(data: NewTrip): Promise<ItemsResponse<Trip>> {
   const response = await fetch(url, {
     method: "POST",
     headers: {
@@ -94,7 +94,7 @@ tripForm?.addEventListener("submit", async function (event) {
     alert("pls enter valid name or price");
     return;
   }
-
+tripAddBtn.disabled = true;
   try {
     if (editingId === null) {
       await addTrip({ title, price });
@@ -109,10 +109,12 @@ tripForm?.addEventListener("submit", async function (event) {
     tripForm.reset();
   } catch (error) {
     alert("Failed to save trip");
+  } finally {
+    tripAddBtn.disabled = false;
   }
 });
 
-export async function updateTrip(
+async function updateTrip(
   id: string,
   data: NewTrip,
 ): Promise<ItemsResponse<Trip>> {
@@ -130,7 +132,7 @@ export async function updateTrip(
   return result;
 }
 
-export async function deleteTrip(id: string): Promise<ItemsResponse<Trip>> {
+async function deleteTrip(id: string): Promise<ItemsResponse<Trip>> {
   const response = await fetch(`${url}/${id}`, {
     method: "DELETE",
   });
@@ -151,7 +153,7 @@ function cancelEdit() {
   cancelEditBtn = null;
 }
 
-export async function editTrip(id: string) {
+async function editTrip(id: string) {
   editingId = id;
   const trip = trips.find((trip) => trip.id === id);
   if (!trip) return;

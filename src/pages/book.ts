@@ -3,17 +3,17 @@ import type { Book, ItemsResponse, NewBook } from "../types/types.js";
 const BASE_URL = "https://books-api.y55.ir";
 const url = new URL("/api/books", BASE_URL);
 
-const bookForm = document.querySelector<HTMLFormElement>("#bookForm")
-const bookTitleForm = document.querySelector<HTMLInputElement>("#titleBook")
-const bookCategoryForm = document.querySelector<HTMLInputElement>("#categoryBook")
-const bookAddBtn = document.getElementById("bookSubmitBtn")
-
+const bookForm = document.querySelector<HTMLFormElement>("#bookForm");
+const bookTitleForm = document.querySelector<HTMLInputElement>("#titleBook");
+const bookCategoryForm =
+  document.querySelector<HTMLInputElement>("#categoryBook");
+const bookAddBtn = document.querySelector<HTMLInputElement>("#bookSubmitBtn");
 
 let editingId: string | null = null;
 
 let books: Book[] = [];
 
-export async function getBooks(): Promise<ItemsResponse<Book>> {
+async function getBooks(): Promise<ItemsResponse<Book>> {
   const response = await fetch(url);
   if (!response.ok) throw new Error("Bad Request");
   const result: ItemsResponse<Book> = await response.json();
@@ -47,7 +47,7 @@ export async function renderBooks(): Promise<void> {
 
       const editBtn = document.createElement("button");
       editBtn.textContent = "Edit";
-        editBtn.addEventListener("click", () => {
+      editBtn.addEventListener("click", () => {
         editBook(book.id);
       });
 
@@ -57,9 +57,9 @@ export async function renderBooks(): Promise<void> {
         if (!confirm("Are you sure?")) return;
         try {
           await deleteBook(book.id);
-          await renderBooks()
+          await renderBooks();
         } catch (e) {
-          alert("Failed to delete book")
+          alert("Failed to delete book");
         }
       });
 
@@ -73,7 +73,7 @@ export async function renderBooks(): Promise<void> {
   }
 }
 
-export async function addBook(data: NewBook): Promise<ItemsResponse<Book>> {
+async function addBook(data: NewBook): Promise<ItemsResponse<Book>> {
   const response = await fetch(url, {
     method: "POST",
     headers: {
@@ -88,7 +88,7 @@ export async function addBook(data: NewBook): Promise<ItemsResponse<Book>> {
   return result;
 }
 
-export async function updateBook(
+async function updateBook(
   id: string,
   data: NewBook,
 ): Promise<ItemsResponse<Book>> {
@@ -118,7 +118,7 @@ bookForm?.addEventListener("submit", async function (event) {
 
   const title = bookTitleForm.value;
   const category = bookCategoryForm.value;
-
+  bookAddBtn.disabled = true;
   try {
     if (editingId === null) {
       await addBook({ title, category });
@@ -134,15 +134,15 @@ bookForm?.addEventListener("submit", async function (event) {
     bookForm.reset();
   } catch (error) {
     alert("Failed to save book");
+  } finally {
+    bookAddBtn.disabled = false;
   }
 });
 
-
-
-export async function deleteBook(id: string): Promise<ItemsResponse<Book>> {
+async function deleteBook(id: string): Promise<ItemsResponse<Book>> {
   const response = await fetch(`${url}/${id}`, {
-    method: "DELETE"
-  })
+    method: "DELETE",
+  });
   if (!response.ok) {
     throw new Error("Failed to delete book");
   }
@@ -150,34 +150,29 @@ export async function deleteBook(id: string): Promise<ItemsResponse<Book>> {
   return result;
 }
 
-
-
 let cancelEditBtn: HTMLButtonElement | null = null;
-function cancelEdit(){
-  
-  bookForm?.reset()
-  if(!bookAddBtn || !cancelEditBtn)return
-  bookAddBtn.textContent = "Add"
+function cancelEdit() {
+  bookForm?.reset();
+  if (!bookAddBtn || !cancelEditBtn) return;
+  bookAddBtn.textContent = "Add";
   editingId = null;
-  cancelEditBtn.remove()
-  cancelEditBtn = null
+  cancelEditBtn.remove();
+  cancelEditBtn = null;
 }
 
-
-export async function editBook(id:string){
+async function editBook(id: string) {
   editingId = id;
-   const book = books.find(book => book.id === id)
-    if(!book)return
-    if(!bookTitleForm || !bookCategoryForm || !bookAddBtn)return
-    bookTitleForm.value = book.title
-    bookCategoryForm.value = book.category
-    bookAddBtn.textContent = "Edit"
-    cancelEditBtn = document.createElement("button")
-    cancelEditBtn.textContent = "cancel edit"
-    cancelEditBtn.type = "button";
-    bookForm?.append(cancelEditBtn)
-    cancelEditBtn.addEventListener("click", function(){
-      cancelEdit()
-    })
-
+  const book = books.find((book) => book.id === id);
+  if (!book) return;
+  if (!bookTitleForm || !bookCategoryForm || !bookAddBtn) return;
+  bookTitleForm.value = book.title;
+  bookCategoryForm.value = book.category;
+  bookAddBtn.textContent = "Edit";
+  cancelEditBtn = document.createElement("button");
+  cancelEditBtn.textContent = "cancel edit";
+  cancelEditBtn.type = "button";
+  bookForm?.append(cancelEditBtn);
+  cancelEditBtn.addEventListener("click", function () {
+    cancelEdit();
+  });
 }

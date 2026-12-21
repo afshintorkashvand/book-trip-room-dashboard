@@ -29,3 +29,8 @@ export type NewTrip = {
   title: string;
   price: number;
 };
+
+export type NewRoom ={
+  title: string;
+  capacity:number
+}
