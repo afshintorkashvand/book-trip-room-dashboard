@@ -11,7 +11,6 @@ const tripList = document.querySelector("#trip-list");
 
 let editingId: string | null = null;
 let trips: Trip[] = [];
-let cancelEditBtn: HTMLButtonElement | null = null;
 
 export async function getTrips(): Promise<ItemsResponse<Trip>> {
   const response = await fetch(url);
@@ -46,18 +45,19 @@ export async function renderTrips(): Promise<void> {
 
       const editBtn = document.createElement("button");
       editBtn.textContent = "Edit";
+      editBtn.addEventListener("click", () => editTrip(trip.id));
 
       const deleteBtn = document.createElement("button");
       deleteBtn.textContent = "Delete";
-      deleteBtn.addEventListener("click",async function(){
+      deleteBtn.addEventListener("click", async function () {
         if (!confirm("Are you sure?")) return;
         try {
-            await deleteTrip(trip.id)
-            await renderTrips()
+          await deleteTrip(trip.id);
+          await renderTrips();
         } catch (error) {
-            alert("Failed to delete trip")
+          alert("Failed to delete trip");
         }
-      })
+      });
 
       card.append(tripName, tripPrice, editBtn, deleteBtn);
       tripList.append(card);
@@ -78,7 +78,7 @@ export async function addTrip(data: NewTrip): Promise<ItemsResponse<Trip>> {
     body: JSON.stringify(data),
   });
   if (!response.ok) {
-    throw new Error("Failed to add book");
+    throw new Error("Failed to add trip");
   }
   const result: ItemsResponse<Trip> = await response.json();
   return result;
@@ -96,7 +96,15 @@ tripForm?.addEventListener("submit", async function (event) {
   }
 
   try {
-    await addTrip({ title, price });
+    if (editingId === null) {
+      await addTrip({ title, price });
+    } else {
+      await updateTrip(editingId, { title, price });
+      editingId = null;
+      tripAddBtn.textContent = "Add";
+      cancelEditBtn?.remove();
+      cancelEditBtn = null;
+    }
     renderTrips();
     tripForm.reset();
   } catch (error) {
@@ -104,14 +112,58 @@ tripForm?.addEventListener("submit", async function (event) {
   }
 });
 
-export async function deleteTrip(id: string): Promise<ItemsResponse<Trip>> {
+export async function updateTrip(
+  id: string,
+  data: NewTrip,
+): Promise<ItemsResponse<Trip>> {
   const response = await fetch(`${url}/${id}`, {
-    method: "DELETE"
-  })
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  });
   if (!response.ok) {
-    throw new Error("Failed to delete book");
+    throw new Error("Failed to update trip");
   }
   const result: ItemsResponse<Trip> = await response.json();
   return result;
 }
 
+export async function deleteTrip(id: string): Promise<ItemsResponse<Trip>> {
+  const response = await fetch(`${url}/${id}`, {
+    method: "DELETE",
+  });
+  if (!response.ok) {
+    throw new Error("Failed to delete trip");
+  }
+  const result: ItemsResponse<Trip> = await response.json();
+  return result;
+}
+
+let cancelEditBtn: HTMLButtonElement | null = null;
+function cancelEdit() {
+  tripForm?.reset();
+  if (!tripAddBtn || !cancelEditBtn) return;
+  tripAddBtn.textContent = "Add";
+  editingId = null;
+  cancelEditBtn.remove();
+  cancelEditBtn = null;
+}
+
+export async function editTrip(id: string) {
+  editingId = id;
+  const trip = trips.find((trip) => trip.id === id);
+  if (!trip) return;
+  if (!tripTitleForm || !tripPriceForm || !tripAddBtn) return;
+  tripTitleForm.value = trip.title;
+  tripPriceForm.value = String(trip.price);
+  tripAddBtn.textContent = "Edit";
+  cancelEditBtn = document.createElement("button");
+  cancelEditBtn.textContent = "cancel edit";
+  cancelEditBtn.type = "button";
+  tripForm?.append(cancelEditBtn);
+  cancelEditBtn.addEventListener("click", function () {
+    cancelEdit();
+  });
+}
