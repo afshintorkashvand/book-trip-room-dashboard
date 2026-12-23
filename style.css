@@ -161,3 +161,103 @@ input:focus {
   box-shadow: inset 4px 4px 8px #a3b1c6, inset -4px -4px 8px #ffffff;
   border-radius: 16px;
 }
+
+
+
+
+@media (max-width: 480px) {
+  body {
+    padding: 16px 10px;
+  }
+
+  #openMenu {
+    padding: 16px 36px;
+    font-size: 1rem;
+    width: 100%;
+    max-width: 280px;
+  }
+
+  #navbar {
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    margin: 14px auto;
+  }
+
+  #navbar button {
+    width: 100%;
+    padding: 12px;
+    font-size: 0.9rem;
+  }
+
+  #books-section,
+  #trips-section,
+  #rooms-section {
+    padding: 16px;
+    margin: 14px auto;
+  }
+
+  form {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  #bookSubmitBtn,
+  #tripSubmitBtn,
+  #roomSubmitBtn {
+    width: 100%;
+  }
+
+  #book-list,
+  #trip-list,
+  #room-list {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  #book-list > div,
+  #trip-list > div,
+  #room-list > div {
+    padding: 16px;
+  }
+
+  #book-list > div h3,
+  #trip-list > div h3,
+  #room-list > div h3 {
+    font-size: 1rem;
+  }
+
+  #book-list > div p,
+  #trip-list > div p,
+  #room-list > div p {
+    font-size: 0.85rem;
+    margin-bottom: 12px;
+  }
+
+  #book-list > div button,
+  #trip-list > div button,
+  #room-list > div button {
+    padding: 8px 14px;
+    font-size: 0.8rem;
+    margin-bottom: 6px;
+  }
+
+  #cancelNavbar {
+    top: 10px;
+    right: 10px;
+    padding: 8px 14px;
+    font-size: 0.8rem;
+  }
+
+  #book-list > p,
+  #trip-list > p,
+  #room-list > p {
+    padding: 24px;
+    font-size: 0.95rem;
+  }
+}
